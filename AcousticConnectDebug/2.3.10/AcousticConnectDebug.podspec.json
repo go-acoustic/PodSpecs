@@ -1,0 +1,56 @@
+{
+  "name": "AcousticConnectDebug",
+  "version": "2.3.10",
+  "authors": "Acoustic, L.P.",
+  "license": {
+    "type": "Proprietary, Acoustic, L.P.",
+    "text": "https://github.com/go-acoustic/Connect/blob/master/Licenses/License"
+  },
+  "homepage": "https://github.com/go-acoustic/Connect",
+  "summary": "Acoustic Connect iOS SDK. Install with SPM (go-acoustic/Connect-SP) or CocoaPods via go-acoustic/PodSpecs.",
+  "description": "Acoustic Connect iOS SDK.\n\nSwift Package Manager is the recommended integration:\nhttps://github.com/go-acoustic/Connect-SP (release) or https://github.com/go-acoustic/ConnectDebug-SP (debug).\n\nFor CocoaPods, add the Acoustic spec repo above the CocoaPods CDN in your Podfile:\n  source 'https://github.com/go-acoustic/PodSpecs.git'\n  source 'https://cdn.cocoapods.org/'\n\nCocoaPods trunk becomes read-only on 2 December 2026 and receives no later versions of this pod.",
+  "cocoapods_version": ">= 1.10.0",
+  "platforms": {
+    "ios": "15.1"
+  },
+  "source": {
+    "git": "https://github.com/go-acoustic/Connect.git",
+    "tag": "2.3.10"
+  },
+  "default_subspecs": "Core",
+  "subspecs": [
+    {
+      "name": "Core",
+      "frameworks": [
+        "SystemConfiguration",
+        "CoreTelephony",
+        "CoreLocation",
+        "WebKit"
+      ],
+      "libraries": "z",
+      "resources": "SDKs/iOS/Debug/ConnectResources.bundle",
+      "xcconfig": {
+        "HEADER_SEARCH_PATHS": "\"$(PODS_ROOT)/SDKs/iOS/Debug/Connect.xcframework/*/Connect.framework/Headers/\"/** "
+      },
+      "vendored_frameworks": [
+        "SDKs/iOS/Debug/Connect.xcframework",
+        "SDKs/iOS/Debug/Tealeaf.xcframework",
+        "SDKs/iOS/Debug/EOCore.xcframework"
+      ],
+      "preserve_paths": "SDKs/iOS/Debug/*.xcframework/**/dSYMs/*",
+      "script_phases": {
+        "name": "Copy AcousticConnectDebug dSYMs",
+        "execution_position": "after_compile",
+        "input_files": [
+          "$(PODS_ROOT)/AcousticConnectDebug/SDKs/iOS/Debug/Connect.xcframework/Info.plist",
+          "$(PODS_ROOT)/AcousticConnectDebug/SDKs/iOS/Debug/Tealeaf.xcframework/Info.plist"
+        ],
+        "output_files": [
+          "$(DWARF_DSYM_FOLDER_PATH)/Connect.framework.dSYM/Contents/Info.plist",
+          "$(DWARF_DSYM_FOLDER_PATH)/Tealeaf.framework.dSYM/Contents/Info.plist"
+        ],
+        "script": "[ \"$PLATFORM_NAME\" = iphoneos ] || exit 0\nfor n in Connect Tealeaf; do\n  for d in \"$PODS_ROOT/AcousticConnectDebug/SDKs/iOS/Debug/$n.xcframework\"/ios-*/dSYMs/\"$n.framework.dSYM\"; do\n    case \"$d\" in *-simulator/dSYMs/*) continue ;; esac\n    [ -d \"$d\" ] || continue\n    mkdir -p \"$DWARF_DSYM_FOLDER_PATH/$n.framework.dSYM\" || exit 1\n    rsync -a --delete \"$d/\" \"$DWARF_DSYM_FOLDER_PATH/$n.framework.dSYM/\" || exit 1\n  done\ndone\n"
+      }
+    }
+  ]
+}
